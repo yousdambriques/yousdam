@@ -1201,10 +1201,10 @@ html.natif .sheet{-webkit-backdrop-filter:none!important;backdrop-filter:none!im
 @media (prefers-reduced-motion:reduce){:root[data-design=r26] :is(.hero,.prh)::after{animation:none}}
 </style>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-<script src="config.js?v=6.6"></script>
-<script src="moteur.js?v=6.6"></script>
-<script src="app.js?v=6.6"></script>
-<script src="local.js?v=6.6"></script>
+<script src="config.js?v=6.7"></script>
+<script src="moteur.js?v=6.7"></script>
+<script src="app.js?v=6.7"></script>
+<script src="local.js?v=6.7"></script>
 </head>
 <body>
 <script>(function(){var q=new URLSearchParams(location.search),c=q.get('mode')||localStorage.getItem('apparence')||'clair',d=document.documentElement;d.dataset.palette=q.get('palette')||localStorage.getItem('palette')||'bordeaux';d.dataset.mode=(c==='sombre'||(c==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))?'sombre':'clair';d.dataset.design=q.get('design')||localStorage.getItem('design')||'classique';})();</script>
@@ -1221,7 +1221,7 @@ html.natif .sheet{-webkit-backdrop-filter:none!important;backdrop-filter:none!im
 
 <script>
 /* ============ version et mises à jour ============ */
-const VERSION = "6.6";
+const VERSION = "6.7";
 let NOUVELLE = null;
 async function verifierMaj(){
   try{
@@ -2855,11 +2855,11 @@ function dessinerSituation(){
       <button class="press" ${plusRecent?`onclick="SIT.mois='${plusRecent}';dessinerSituation()"`:"disabled"} aria-label="Mois suivant">${ic("chev",18)}</button>
     </div>
     <div class="doc">
-      <div class="doc-h"><div><b>Situation</b><span>${esc(nomPropre(SIT.c.nom))} · ${moisLong(SIT.mois)}</span></div><em>${L.length} liv. · ${num(pal)} pal.</em></div>
+      <div class="doc-h"><div><b>Situation</b><span>${esc(nomPropre(SIT.c.nom))} · ${moisLong(SIT.mois)}</span></div><em>${L.length} livraison${L.length > 1 ? "s" : ""}</em></div>
       <table class="doc-t"><thead><tr><th>Date</th><th>Destination</th><th class="n">Pal.</th><th class="n">Montant</th></tr></thead>
         <tbody>${L.map(l => `<tr><td>${dfr(l.date).slice(0, 5)}</td><td>${esc(l.chantier || l.ville)}${l.client_final ? `<small>${esc(l.client_final)}</small>` : ""}${/oui/i.test(l.decharge) ? `<small class="grue">avec grue</small>` : ""}</td>
           <td class="n">${num(l.palettes)}<small>${esc(l.type)}</small></td><td class="n">${mad(l.ca)}</td></tr>`).join("") || `<tr><td colspan="4" class="vide">Aucune livraison ce mois-ci.</td></tr>`}</tbody>
-        <tfoot><tr><td colspan="2">Total</td><td class="n">${num(pal)}</td><td class="n">${mad(tot)} <span>MAD</span></td></tr></tfoot></table>
+        <tfoot><tr><td colspan="2">Total</td><td class="n"></td><td class="n">${mad(tot)} <span>MAD</span></td></tr></tfoot></table>
     </div>
     ${L.length ? `<div class="flabel">Aperçu de la situation</div>
     <button class="apercu press" onclick="voirSituation()"><img id="apercuSit" alt="Aperçu de la situation"><span>${ic("photo", 16)} Toucher pour agrandir</span></button>
@@ -2878,9 +2878,9 @@ async function canvasSituation(){
   const cols = [[80,190,"DATE","l"],[270,87,"QTÉ","r"],[357,107,"TYPE","l"],[464,144,"VILLE","l"],[608,288,"ZONE","l"],[896,330,"CLIENT","l"],[1226,294,"MONTANT (MAD)","r"]];
   const rr = (x,y,w,h,r) => { g.beginPath(); g.roundRect(x,y,w,h,r); g.fill(); };
   g.fillStyle = "#fff"; g.fillRect(0,0,W,H);
-  g.fillStyle = "#1c1c1e"; g.font = `800 44px ${F}`; g.fillText("Livraisons", 80, 115);
+  g.fillStyle = "#1c1c1e"; g.font = `800 44px ${F}`; g.fillText(nomPropre(c.nom), 80, 115);
   const pal = L.reduce((s,l)=>s+l.palettes,0), tot = L.reduce((s,l)=>s+l.ca,0);
-  g.fillStyle = "#6e6e73"; g.font = `500 22px ${F}`; g.fillText(`${nomPropre(c.nom)} · ${L.length} livraison${L.length>1?"s":""} · ${num(pal)} au total`, 80, 156);
+  g.fillStyle = "#6e6e73"; g.font = `500 22px ${F}`; g.fillText(`Situation des livraisons · ${L.length} livraison${L.length>1?"s":""}`, 80, 156);
   const ml = moisLong(SIT.mois); g.font = `700 22px ${F}`; const pw = g.measureText(ml).width + 52;
   g.fillStyle = "#2e9b47"; rr(W-80-pw, 114, pw, 48, 24); g.fillStyle = "#fff"; g.fillText(ml, W-80-pw+26, 146);
   // en-tête
@@ -2907,7 +2907,6 @@ async function canvasSituation(){
   const yb = top + 52 + L.length*rh;
   g.fillStyle = "#2e9b47"; g.fillRect(80, yb, W-160, 3);
   g.textAlign = "left"; g.fillStyle = "#1c1c1e"; g.font = `700 22px ${F}`; g.fillText("Total", 103, yb+58);
-  g.fillText(num(pal), 298, yb+58);
   g.textAlign = "right"; g.fillStyle = "#6e6e73"; g.font = `600 18px ${F}`; g.fillText("MAD", W-103, yb+58);
   const mw = g.measureText("MAD").width; g.fillStyle = "#d1202f"; g.font = `800 36px ${F}`; g.fillText(mad(tot), W-103-mw-8, yb+60);
   return cv;
