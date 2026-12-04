@@ -167,8 +167,9 @@ async function relierEnvoisRetrouves() {
 /* fichier d'envoi vers le PC (à enregistrer dans OneDrive > YOUSDAM-appli) */
 function fichierEnvoi() {
   const a_envoyer = CACHE.appli.commandes.filter(c => c.statut === "livree" && c.excel_demande && !c.excel_row && !c.excel_envoye);
-  if (!a_envoyer.length) return null;
+  const mods = (CACHE.appli.modifs || []).filter(m => !m.fait && !m.refus && !m.envoye);   // lignes de PRINCIPAL à modifier (aperçu confirmé)
+  if (!a_envoyer.length && !mods.length) return null;
   const d = new Date(), t = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}${String(d.getSeconds()).padStart(2, "0")}`;
-  const contenu = JSON.stringify({type: "yousdam-envoi", cree: d.toISOString(), commandes: a_envoyer}, null, 1);
-  return {ids: a_envoyer.map(c => c.id), nb: a_envoyer.length, fichier: new File([contenu], `envoi_${t}.json`, {type: "application/json"})};
+  const contenu = JSON.stringify({type: "yousdam-envoi", cree: d.toISOString(), commandes: a_envoyer, modifications: mods}, null, 1);
+  return {ids: a_envoyer.map(c => c.id).concat(mods.map(m => m.id)), nb: a_envoyer.length + mods.length, fichier: new File([contenu], `envoi_${t}.json`, {type: "application/json"})};
 }

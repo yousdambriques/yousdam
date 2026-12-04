@@ -173,7 +173,8 @@ function etatComplet() {
     dans_excel: c.excel_demande ? null : dansExcel(v0, prises, c.client, c.livraison.palettes, c.livraison.client_final, c.livraison.chantier, c.livraison.date, 0, 0)}));   // même jour seulement
   const prospects = CACHE.prospects.map(p => ({...p, ...((A.prospects || {})[p.feuille + "|" + p.nom] || {})}));
   const livrees = ventes.slice().sort((x, y) => y.date.localeCompare(x.date) || (y.row || 1e9) - (x.row || 1e9)).slice(0, 60);
-  const noms = [...new Set(v0.map(x => x.client))].sort((x, y) => x.toLowerCase().localeCompare(y.toLowerCase()));
+  const noms = [...new Set(v0.map(x => x.client).concat((A.clients_app || []).map(x => x.nom).filter(n => !v0.some(v => v.ck === cle(n)))))]
+    .sort((x, y) => x.toLowerCase().localeCompare(y.toLowerCase()));
   // solde usine (formule de l'Excel : dépôts + règlements échus - total usine des livraisons), recalculé pour aujourd'hui,
   // et diminué des livraisons saisies dans l'appli mais pas encore dans l'Excel
   const auj = new Date().toISOString().slice(0, 10), virt = ventes.filter(v => v.virtuelle);
@@ -188,7 +189,7 @@ function etatComplet() {
   const especes = {liste: esp, tire, benef_total: benefTotal, reste: benefTotal - tire};
   const m = CACHE.maj ? new Date(CACHE.maj) : new Date();
   const maj = `${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, "0")}-${String(m.getDate()).padStart(2, "0")}T${String(m.getHours()).padStart(2, "0")}:${String(m.getMinutes()).padStart(2, "0")}`;
-  return {analyse: a, attente, livrees, reglements: regs.slice().sort((x, y) => (y.echeance || "").localeCompare(x.echeance || "")), villes, clients_noms: noms, clients_brut: brut,
+  return {analyse: a, attente, livrees, reglements: regs.slice().sort((x, y) => (y.echeance || "").localeCompare(x.echeance || "")), villes, clients_noms: noms, clients_brut: brut, tarifs_clients: A.tarifs_clients || {}, clients_app: A.clients_app || [],
     prospects, maj, usine, especes, a_excel: aExcel, passees: cmds.filter(ligneExcelDe).slice(-20).reverse().map(c => ({...c, excel_row: ligneExcelDe(c)})),
     tarifs: A.tarifs || TARIFS_DEFAUT, hors_ligne: !!CACHE.horsLigne, compte: STOCK.compte(), prenom: STOCK.prenom ? STOCK.prenom() : "", fichier: CHEMINS.excel};
 }
@@ -232,7 +233,19 @@ async function routeur(path, body) {
       return etatComplet();
     case "/api/maj": { const i = await STOCK.infos(CHEMINS.excel), a = await STOCK.infos(F_APPLI), f = await STOCK.infos(F_FAIT);
       return {ts: i && i.etag, app: (a && a.etag) + "|" + (f && f.etag)}; }
-    case "/api/prix": return prixDefaut(CACHE.classeur.ventes, q.client || "", q.type || "B7", q.ville || "Casa", CACHE.appli.tarifs || TARIFS_DEFAUT);
+    case "/api/prix": return prixDefaut(CACHE.classeur.ventes, q.client || "", q.type || "B7", q.ville || "Casa", CACHE.appli.tarifs || TARIFS_DEFAUT, CACHE.appli.tarifs_clients);
+    case "/api/clients": await majAppli(d => {
+      if (b.tarifs_clients) d.tarifs_clients = b.tarifs_clients;
+      if (b.nouveau) {
+        const n = b.nouveau, nom = String(n.nom || "").trim();
+        if (!nom) throw new Error("Donne un nom au client.");
+        d.clients_app = d.clients_app || [];
+        if (d.clients_app.some(x => cle(x.nom) === cle(nom)) || CACHE.classeur.ventes.some(v => v.ck === cle(nom))) throw new Error("Ce client existe déjà.");
+        d.clients_app.push({nom, tel: String(n.tel || "").trim(), couleur: n.couleur || "", cree: new Date().toISOString()});
+        const t = {}; ["B7", "B10"].forEach(x => { const v = parseFloat(String(n[x] || "").replace(",", ".")); if (v > 0) t[x] = v; });
+        if (Object.keys(t).length) (d.tarifs_clients = d.tarifs_clients || {})[cle(nom)] = t;
+      }
+    }); return {ok: true};
     case "/api/situation": return {lignes: situation(ventesCompletes().excel, q.client || "")};
     case "/api/lire_message": return {commandes: lireMessageWA(b.texte || "")};
     case "/api/verifier_livraison": return {doublon: doublon(CACHE.classeur.ventes, b.client, b.palettes, b.client_final || "", (b.date || aujourdhui()).slice(0, 10))};
@@ -244,6 +257,8 @@ async function routeur(path, body) {
           const n = {id: idNouveau(), client: b.client.trim(), statut: "attente", cree: new Date().toISOString().slice(0, 16), date: (c.date || aujourdhui()).slice(0, 10),
             palettes: pal, type: typ, qte: pal * (PAR_PALETTE[typ] || 256), chantier: (c.chantier || "").trim(), ville: c.ville || "Casa",
             client_final: (c.client_final || "").trim(), contact: (c.contact || "").trim(), message: c.brut || "", grue: !!c.decharge};
+          const nc = (d.clients_app || []).find(x => cle(x.nom) === cle(b.client));      // client créé dans l'appli, pas encore dans l'Excel
+          if (nc && !CACHE.classeur.ventes.some(v => v.ck === cle(b.client))) n.nouveau_client = {couleur: nc.couleur || ""};
           if (c.livree) { n.statut = "livree"; n.livraison = livraisonDe(c); if (b.excel) { n.excel_demande = true; n.excel_demande_le = new Date().toISOString(); enFile.push("file"); } }
           d.commandes.push(n);
         }

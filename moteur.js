@@ -102,7 +102,7 @@ function zoneTarif(ville) {
     ["bouznika", "Bouznika"], ["rabat", "Rabat"], ["kenitra", "Kenitra"], ["tetouan", "Tetouan"]]) if (vk.includes(k)) return z;
   return null;
 }
-function prixDefaut(ventes, client, typ, ville, tarifs) {
+function prixDefaut(ventes, client, typ, ville, tarifs, tarifsClients) {
   const ck = cle(client), vk = cle(ville), T = tarifs || {};
   const v = ventes.slice().sort((a, b) => a.date.localeCompare(b.date) || a.row - b.row).reverse();
   const histo = (v.find(x => x.type === typ && cle(x.ville) === vk && x.pu) || {}).pu;
@@ -111,6 +111,8 @@ function prixDefaut(ventes, client, typ, ville, tarifs) {
   const z = zoneTarif(ville), meme = x => cle(x.ville) === vk || (z && zoneTarif(x.ville) === z);
   let pv = (v.find(x => x.ck === ck && x.type === typ && meme(x) && x.pv) || v.find(x => x.ck === ck && x.type === typ && x.pv) || {}).pv || 0;
   pv = Math.max(pv, Math.round((pu + 0.10) * 100) / 100);
+  const tc = ((tarifsClients || {})[ck] || {})[typ];                 // ton prix fixé pour ce client (Casa et alentours)
+  if (tc && (!z || z === "Casa")) pv = tc;
   return {pu, pv};
 }
 function doublon(ventes, client, palettes, client_final, jour) {

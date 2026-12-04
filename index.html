@@ -1168,6 +1168,14 @@ html.natif .sheet{-webkit-backdrop-filter:none!important;backdrop-filter:none!im
   & :is(.lv,.pa-l,.pr-t tbody tr.pr-in){animation-duration:.2s}
 }
 @keyframes reflet{to{background-position:-60% 0}}
+.px-h{min-height:36px;font-size:12px;font-weight:700;color:var(--sec)}.px-h span:first-child{flex:1}.px-h span+span{flex:0 0 72px;margin-left:8px;text-align:center}
+.px-l{width:auto!important;flex:1;display:flex;align-items:center;gap:10px;min-width:0}.px-l .av{width:30px;height:30px;font-size:13px}.px-l b{font-weight:600;font-size:15px}
+.f input.px-in{flex:0 0 72px;text-align:center;background:var(--fill);border-radius:10px;padding:8px 4px;margin:6px 0 6px 8px;color:var(--label)}
+.nc-c{display:flex;gap:10px;flex-wrap:wrap;padding:2px 16px 4px 0}
+.nc-c button{width:38px;height:38px;border-radius:12px;border:0;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);cursor:pointer;transition:transform .15s var(--ease-out),box-shadow .15s}
+.nc-c button.on{box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),0 0 0 2.5px var(--card),0 0 0 4.5px var(--label);transform:scale(1.06)}
+.xls tr.old td{opacity:.45}
+.md-l div{margin-top:3px}.md-l s{opacity:.6}.md-l b{color:var(--brick)}
 .prh.bm{margin-top:4px}.prh-top span{white-space:nowrap}
 .bm-obj{position:relative;height:6px;border-radius:3px;background:rgba(255,255,255,.16);margin-top:12px;overflow:hidden}
 .bm-obj i{position:absolute;inset:0 auto 0 0;border-radius:3px;background:linear-gradient(90deg,#ffd9cf,#ff9f8a);animation:bmo .8s var(--ease-out) both}
@@ -1193,10 +1201,10 @@ html.natif .sheet{-webkit-backdrop-filter:none!important;backdrop-filter:none!im
 @media (prefers-reduced-motion:reduce){:root[data-design=r26] :is(.hero,.prh)::after{animation:none}}
 </style>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-<script src="config.js?v=6.4"></script>
-<script src="moteur.js?v=6.4"></script>
-<script src="app.js?v=6.4"></script>
-<script src="local.js?v=6.4"></script>
+<script src="config.js?v=6.5"></script>
+<script src="moteur.js?v=6.5"></script>
+<script src="app.js?v=6.5"></script>
+<script src="local.js?v=6.5"></script>
 </head>
 <body>
 <script>(function(){var q=new URLSearchParams(location.search),c=q.get('mode')||localStorage.getItem('apparence')||'clair',d=document.documentElement;d.dataset.palette=q.get('palette')||localStorage.getItem('palette')||'bordeaux';d.dataset.mode=(c==='sombre'||(c==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))?'sombre':'clair';d.dataset.design=q.get('design')||localStorage.getItem('design')||'classique';})();</script>
@@ -1213,7 +1221,7 @@ html.natif .sheet{-webkit-backdrop-filter:none!important;backdrop-filter:none!im
 
 <script>
 /* ============ version et mises à jour ============ */
-const VERSION = "6.4";
+const VERSION = "6.5";
 let NOUVELLE = null;
 async function verifierMaj(){
   try{
@@ -1390,7 +1398,7 @@ async function envoyerAuPC(silencieux){
   if(typeof NATIF !== "undefined" && NATIF && NATIF.aDossier()){
     const err = NATIF.deposer(e.fichier.name, await e.fichier.text());
     if(err){ if(!silencieux) toast(err, false); return; }
-    await majAppli(d => e.ids.forEach(id => { const c = d.commandes.find(x => x.id === id); if(c){ c.excel_envoye = new Date().toISOString(); } }));
+    await majAppli(d => e.ids.forEach(id => { const c = d.commandes.find(x => x.id === id); if(c){ c.excel_envoye = new Date().toISOString(); } const m = (d.modifs || []).find(x => x.id === id); if(m) m.envoye = new Date().toISOString(); }));
     await load(); toast(`Envoyé au PC : ${e.nb} ligne${e.nb>1?"s":""} pour ton Excel`); return;
   }
   if(typeof NATIF !== "undefined" && NATIF && NATIF.envoyerOneDrive){
@@ -1398,7 +1406,7 @@ async function envoyerAuPC(silencieux){
     NATIF.envoyerOneDrive(e.fichier.name, texte);
     const ok = await dialogue({titre: "Chargé dans OneDrive ?", texte: "Dans OneDrive, choisis le dossier YOUSDAM-appli puis touche « Charger ». Ton PC écrira la ligne dans l'Excel.", ok: "Oui, c'est chargé", annuler: "Pas encore"});
     if(!ok){ toast("Pas envoyé. Touche « Envoyer au PC » pour réessayer.", false); return; }
-    await majAppli(d => e.ids.forEach(id => { const c = d.commandes.find(x => x.id === id); if(c){ c.excel_envoye = new Date().toISOString(); } }));
+    await majAppli(d => e.ids.forEach(id => { const c = d.commandes.find(x => x.id === id); if(c){ c.excel_envoye = new Date().toISOString(); } const m = (d.modifs || []).find(x => x.id === id); if(m) m.envoye = new Date().toISOString(); }));
     await load(); toast(`Envoyé au PC : ${e.nb} ligne${e.nb>1?"s":""} pour ton Excel`); return;
   }
   if(silencieux) return;
@@ -1408,7 +1416,7 @@ async function envoyerAuPC(silencieux){
     else { const a = document.createElement("a"); a.href = URL.createObjectURL(e.fichier); a.download = e.fichier.name; a.click(); }
   }catch(err){ if(err.name === "AbortError") return; toast(err.message, false); return; }
   if(!(await dialogue({titre:"Fichier enregistré ?", texte:`As-tu bien enregistré « ${e.fichier.name} » dans OneDrive, dossier YOUSDAM-appli ? Ton PC l'écrira dans l'Excel dès qu'il sera allumé.`, ok:"Oui, enregistré", annuler:"Pas encore"}))) return;
-  await majAppli(d => e.ids.forEach(id => { const c = d.commandes.find(x => x.id === id); if(c){ c.excel_envoye = new Date().toISOString(); } }));
+  await majAppli(d => e.ids.forEach(id => { const c = d.commandes.find(x => x.id === id); if(c){ c.excel_envoye = new Date().toISOString(); } const m = (d.modifs || []).find(x => x.id === id); if(m) m.envoye = new Date().toISOString(); }));
   await load(); toast(`${e.nb} livraison${e.nb>1?"s":""} envoyée${e.nb>1?"s":""} au PC`);
 }
 function fixerFichier(n){ localStorage.setItem("fichier_excel", n); CHEMINS.excel = n; boot(); }
@@ -1488,14 +1496,19 @@ async function envoiWifi(silencieux){
     if(!rep){ if(!silencieux) toast("PC pas joignable : la ligne partira toute seule dès que tu seras sur son Wi-Fi", false); return false; }
     const R = JSON.parse(rep), faits = R.faits || {}, erreurs = R.erreurs || {};
     const ecrites = Object.entries(faits);
-    await majAppli(d => ecrites.forEach(([id, f]) => { const c = d.commandes.find(x => x.id === id); if(c){ c.excel_row = f.row; c.excel_ecrit_le = f.le || ""; delete c.excel_demande; } }));
+    await majAppli(d => {
+      ecrites.forEach(([id, f]) => { const c = d.commandes.find(x => x.id === id); if(c){ c.excel_row = f.row; c.excel_ecrit_le = f.le || ""; delete c.excel_demande; }
+        const m = (d.modifs || []).find(x => x.id === id); if(m){ m.fait = f.row; m.fait_le = f.le || ""; } });
+      Object.entries(erreurs).forEach(([id, e]) => { const m = (d.modifs || []).find(x => x.id === id); if(m) m.refus = e.msg; });   // pas renvoyée en boucle
+    });
     await load();
     if(ecrites.length){
       const txt = ecrites.map(([id, f]) => { const c = (CACHE.appli.commandes || []).find(x => x.id === id), L = c && c.livraison;
+        if(f.modif) return `Ligne ${f.row} modifiée`;
         return c ? `${nomPropre(c.client)} · ${num(L.palettes)} pal. · ${L.chantier || ""} → ligne ${f.row}${f.doublon ? " (déjà là)" : ""}` : `ligne ${f.row}`; }).join("\n");
-      NATIF.notifier("Ajouté dans ton Excel", txt);
+      NATIF.notifier(ecrites.every(([, f]) => f.modif) ? "Modifié dans ton Excel" : "Ajouté dans ton Excel", txt);
       setTimeout(() => sync(false), 6000);
-      toast(`Ajouté dans ton Excel : ${ecrites.length} ligne${ecrites.length > 1 ? "s" : ""}`);
+      toast(ecrites.every(([, f]) => f.modif) ? "Modifié dans ton Excel" : `Ajouté dans ton Excel : ${ecrites.length} ligne${ecrites.length > 1 ? "s" : ""}`);
     }
     const errs = Object.values(erreurs);
     if(errs.length) toast("Le PC a refusé : " + errs[0].msg, false);
@@ -1685,7 +1698,7 @@ function render(anim){
   if(!R26() && TAB === "principal"){ TAB = "commandes"; SEGC = "principal"; }
   if(R26() && TAB === "commandes" && SEGC === "principal") SEGC = "livrees";
   $("#root").innerHTML = ({accueil:vAccueil, commandes:vCommandes, reglements:vReglements, clients:vClients, analyse:vAnalyse,
-    principal: () => shell("Ton Excel, ligne par ligne", "Principal", vPrincipal())}[TAB] || vAccueil)();
+    principal: () => shell("Ton Excel, ligne par ligne", "Principal", vPrincipal(), `<div style="display:flex;gap:10px"><button class="round press" onclick="ouvrirPrix()" aria-label="Prix et clients"><b style="font-size:12px;letter-spacing:-.02em">DH</b></button><button class="round press" onclick="refresh()" aria-label="Actualiser">${ic("refresh",20)}</button></div>`)}[TAB] || vAccueil)();
   const ring = document.querySelector(".ring circle.val");
   if(ring){
     if(ouverture){ ring.style.transition = "stroke-dashoffset 1s var(--ease-out) .15s"; requestAnimationFrame(() => requestAnimationFrame(() => ring.style.strokeDashoffset = ring.dataset.to)); }
@@ -2108,8 +2121,74 @@ function ligneP(i){
     ["Prix usine", `${p2(v.pu)} · total ${mad(v.tu)}`], ["Prix vente", `${p2(v.pv)} · total ${mad(v.ca)}`],
     ["Bénéfice", `<b style="color:var(--green)">${mad(v.benef)} DH</b>`], ["Paiement", v.virtuelle ? "Pas encore dans l'Excel" : esc(v.paiement || "")]];
   sheet(v.row ? `Ligne ${v.row} de ton Excel` : "Pas encore dans l'Excel", `<div class="form">${L.filter(x => x[1] !== "").map(([l, x]) => `<div class="f"><label>${l}</label><span class="val">${x}</span></div>`).join("")}</div>
-    <button class="btn btn-fill btn-w press" onclick="bonLivraison(${i})">${ic("envoi", 18)} Bon de livraison (PDF)</button>
+    ${v.row && !v.virtuelle ? `<button class="btn btn-fill btn-w press" onclick="modifierLigneP(${i})">Modifier cette ligne</button>` : ""}
+    <button class="btn btn-gray btn-w press" style="margin-top:10px" onclick="bonLivraison(${i})">${ic("envoi", 18)} Bon de livraison (PDF)</button>
     ${ci >= 0 ? `<button class="btn btn-gray btn-w press" style="margin-top:10px" onclick="ficheClient(${ci}, '${v.date.slice(0, 7)}')">Situation de ${esc(nomPropre(v.client))}</button>` : ""}`);
+}
+/* modifier une ligne de PRINCIPAL depuis l'appli : formulaire → aperçu avant/après → confirmation → le PC change la ligne (tes formules restent) */
+function modifierLigneP(i){
+  const v = PRL[i]; if(!v || !v.row) return;
+  const pays = [...new Set(toutesVentes().map(x => String(x.paiement || "").trim()).filter(Boolean))];
+  ["En cours", "Payé"].forEach(p => { if(!pays.includes(p)) pays.push(p); });
+  const cli = S.clients_noms.find(n => cleNom(n) === cleNom(v.client)) || v.client;
+  sheet(`Modifier la ligne ${v.row}`, `<div class="cf" id="mdf">
+    <div class="form">
+      ${champDate(v.date)}
+      <div class="f blk"><label>Client</label>${pilules("client", S.clients_noms.map(n => ({v: n, l: nomPropre(n)})), cli)}</div>
+      ${champPal({palettes: v.palettes})}
+      ${champType(v.type)}
+      ${champGrue(/oui/i.test(v.decharge))}
+      <div class="f"><label>Chantier</label><input name="chantier" value="${esc(v.chantier || "")}"></div>
+      <div class="f"><label>Client final</label><input name="client_final" value="${esc(v.client_final || "")}"></div>
+      <div class="f"><label>Prix usine</label><input name="pu" inputmode="decimal" value="${v.pu}"></div>
+      <div class="f"><label>Prix vente</label><input name="pv" inputmode="decimal" value="${v.pv}"></div>
+      <div class="f blk"><label>Paiement</label>${pilules("paiement", pays.map(p => ({v: p, l: p})), String(v.paiement || "").trim())}</div>
+    </div>
+    <div class="form">${champVille(v.ville)}</div>
+    <button class="btn btn-fill btn-w press" onclick="validerModif(${i})">Voir dans l'Excel</button>
+    <div class="note">Seules les cases que tu changes sont modifiées. Briques, totaux, grue et bénéfice restent tes formules.</div></div>`);
+}
+async function validerModif(i){
+  const v = PRL[i], f = lireCF($("#mdf")), nb = s => parseFloat(String(s).replace(",", "."));
+  const ancien = {date: v.date, client: String(v.brut || v.client).trim(), palettes: +v.palettes, type: v.type, decharge: /oui/i.test(v.decharge) ? "Oui" : "Non",
+    chantier: v.chantier || "", client_final: v.client_final || "", pu: +v.pu, pv: +v.pv, ville: v.ville || "", paiement: String(v.paiement || "").trim()};
+  const n = {date: f.date, client: f.client, palettes: parseInt(f.palettes, 10), type: f.type, decharge: f.decharge ? "Oui" : "Non",
+    chantier: f.chantier.trim(), client_final: f.client_final.trim(), pu: nb(f.pu), pv: nb(f.pv), ville: f.ville, paiement: f.paiement};
+  if(!(n.pu > 0 && n.pv > 0)) return toast("Indique les prix", false);
+  const apres = {};
+  for(const k in n){ const a = ancien[k], b = n[k];
+    const pareil = typeof b === "number" ? Math.abs(b - a) < 1e-9 : k === "client" ? cleNom(a) === cleNom(b) : String(a) === String(b);
+    if(!pareil) apres[k] = b; }
+  if(apres.client) apres.client = (S.clients_brut && S.clients_brut[cleNom(apres.client)]) || apres.client;   // le nom exact de ton Excel
+  if(!Object.keys(apres).length) return toast("Tu n'as rien changé", false);
+  if(!(await apercuModif(v, {...ancien, ...n, qte: n.palettes * (PAR[n.type] || 256)}, apres))) return;
+  await majAppli(d => { (d.modifs ||= []).push({id: idNouveau(), row: v.row, demande_le: new Date().toISOString(), apres,
+    avant: {date: v.date, client: ancien.client, palettes: ancien.palettes, chantier: ancien.chantier, client_final: ancien.client_final}}); });
+  closeSheet(); await load();
+  if(!(await envoiWifi(false))) toast("Modification prête : elle partira au PC dès qu'il sera joignable");
+}
+function apercuModif(v, o, apres){
+  const NOMS = {date: "Date", client: "Client", palettes: "Palettes", type: "Format", pu: "Prix usine", pv: "Prix vente", ville: "Destination",
+    chantier: "Chantier", client_final: "Client final", decharge: "Grue", paiement: "Paiement"};
+  const f = (k, x) => k === "date" ? dfr(x[k]) : (k === "pu" || k === "pv") ? p2(x[k]) : String(x[k] ?? "");
+  const avant = {client: String(v.brut || v.client).trim(), date: v.date, palettes: v.palettes, type: v.type, qte: v.qte, pu: v.pu, pv: v.pv,
+    ville: v.ville, chantier: v.chantier, client_final: v.client_final, decharge: v.decharge, paiement: v.paiement};
+  return new Promise(res => {
+    const bg = document.createElement("div"); bg.className = "xl-bg";
+    bg.innerHTML = `<div class="xl" role="dialog" aria-modal="true">
+      <h4>Modifier la ligne ${v.row}</h4>
+      <div class="sous md-l">${Object.keys(apres).map(k => `<div>${NOMS[k]} : <s>${esc(f(k, avant))}</s> → <b>${esc(f(k, o))}</b></div>`).join("")}</div>
+      <div class="xl-wrap"><table class="xls"><thead><tr><th class="xrn"></th><th class="d">Date LIVRAISON</th><th>Client</th><th>Palettes</th><th>Type briques</th><th>Quantité de briques</th>
+        <th>Prix Usine Unitaire</th><th>Total Usine</th><th>Prix unitaire vente</th><th>Prix total</th><th>Destination</th><th>Chantier</th><th>Client final</th>
+        <th>Décharge</th><th>Montant décharge</th><th>Bénéfice</th><th>PAIEMENT</th></tr></thead><tbody>
+        <tr class="old"><td class="xrn">${v.row}</td>${cellulesExcel(avant)}</tr>
+        <tr class="nv"><td class="xrn">${v.row}</td>${cellulesExcel(o)}</tr></tbody></table></div>
+      <div class="note" style="text-align:left;margin:10px 2px 0">Ligne grisée : maintenant. Ligne en couleur : après. Tes formules recalculent briques, totaux, grue et bénéfice.</div>
+      <div class="bt"><button class="btn btn-gray press" data-r="0">Annuler</button><button class="btn btn-fill press" data-r="1">${ic("check", 18)} Confirmer</button></div></div>`;
+    document.body.appendChild(bg); requestAnimationFrame(() => bg.classList.add("on"));
+    const fin = x => { bg.classList.remove("on"); setTimeout(() => bg.remove(), 250); res(x); };
+    bg.addEventListener("click", e => { const b = e.target.closest("[data-r]"); if(b) fin(b.dataset.r === "1"); else if(e.target === bg) fin(false); });
+  });
 }
 async function partagerFichier(file){
   if(await partagerNatif(file)) return;
@@ -2934,7 +3013,6 @@ function appliquerApparence(){
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { appliquerApparence(); render(); });
 function ouvrirThemes(){
   const cur = localStorage.getItem("apparence") || "clair", T = S.tarifs || {};
-  const VILLES_T = ["Casa","Bouznika","Rabat","El Jadida","Kenitra","Benguerir","Marrakech","Beni Mellal","Tetouan"];
   const ligne = z => `<div class="f"><label style="width:auto;flex:1">${z==="Casa"?"Casablanca":z==="Tetouan"?"Tétouan":z==="Kenitra"?"Kénitra":z}</label>
     ${["B7","B10"].map(t => `<input inputmode="decimal" data-z="${z}" data-t="${t}" style="flex:0 0 72px;text-align:center;background:var(--fill);border-radius:9px;padding:8px 4px;margin:6px 0 6px 8px;color:var(--label)" value="${T[z]?.[t] != null ? Number(T[z][t]).toFixed(2) : ""}" placeholder="—">`).join("")}</div>`;
   sheet("Réglages", `
@@ -2968,15 +3046,65 @@ function ouvrirThemes(){
     <div class="pal">${PALETTES.map(([k,n,dsc]) => `<button class="pc press ${k===(localStorage.getItem("palette")||"bordeaux")?"on":""}" data-palette="${k}" onclick="choisirPalette('${k}')">
       <span class="pv" style="background:var(--pattern),var(--bg-grad),var(--bg)"><i style="background:var(--hero)"></i><u style="background:var(--card)"></u><s style="background:var(--brick)"></s></span>
       <b>${n}</b><small>${dsc}</small></button>`).join("")}</div>
-    <div class="flabel">Tarifs usine actuels (prix d'achat)</div>
-    <div class="form" id="tarifs"><div class="f" style="min-height:36px;font-size:12.5px;font-weight:700;color:var(--sec)"><span style="flex:1">VILLE</span>${["B7","B10"].map(t=>`<span style="flex:0 0 72px;margin-left:8px;text-align:center">${t}</span>`).join("")}</div>${VILLES_T.map(ligne).join("")}</div>
-    <button class="btn btn-fill btn-w press" onclick="sauverTarifs()">Enregistrer les tarifs</button>
-    <div class="note">Prix d'achat usine par ville. Casablanca vaut aussi pour Mohammedia, Mediouna, Had Soualem, Dar Bouazza, Bouskoura, Berrechid. Case vide : l'appli reprend le dernier prix payé.</div>
+    <div class="flabel">Prix</div>
+    <div class="group"><button class="item" onclick="ouvrirPrix()"><div class="body"><div class="ttl">Prix et clients</div><div class="meta">Prix d'achat usine, prix de chaque client, nouveau client</div></div><span class="chev">${ic("chev",16)}</span></button></div>
     <div class="flabel">Objectif</div>
     <div class="group"><button class="item" onclick="editObjectif()"><div class="body"><div class="ttl">Bénéfice par mois</div><div class="meta">${dh(S.analyse.objectif)}</div></div><span class="chev">${ic("chev",16)}</span></button></div>
     <div class="flabel">Apparence</div>
     <div class="group">${APPARENCES.map(([k,n,d]) => `<button class="item" onclick="choisirTheme('${k}')">
       <div class="body"><div class="ttl">${n}</div><div class="meta">${d}</div></div>${k===cur?`<span style="color:var(--brick)">${ic("check",20)}</span>`:""}</button>`).join("")}</div>`);
+}
+/* ============ PRIX ET CLIENTS : prix d'achat usine, prix de vente de chaque client, nouveau client ============ */
+const VILLES_T = ["Casa","Bouznika","Rabat","El Jadida","Kenitra","Benguerir","Marrakech","Beni Mellal","Tetouan"];
+const COULEURS_CLIENT = ["#FDE2E4", "#DCEBFD", "#DDF3E4", "#FFF0C2", "#EBE1FB", "#D7F1EE", "#FCE3CF", "#E6E9ED"];
+const champPrix = (attrs, val) => `<input inputmode="decimal" ${attrs} class="px-in" value="${val != null && val !== "" ? Number(val).toFixed(2) : ""}" placeholder="—">`;
+function ouvrirPrix(){
+  const T = S.tarifs || {}, TC = S.tarifs_clients || {};
+  const nomV = z => z === "Casa" ? "Casablanca" : z === "Tetouan" ? "Tétouan" : z === "Kenitra" ? "Kénitra" : z;
+  const tete = l => `<div class="f px-h"><span>${l}</span><span>B7</span><span>B10</span></div>`;
+  sheet("Prix et clients", `
+    <div class="flabel" style="margin-top:4px">Prix d'achat usine</div>
+    <div class="form" id="tarifs">${tete("Ville")}${VILLES_T.map(z => `<div class="f"><label class="px-l">${nomV(z)}</label>${["B7", "B10"].map(t => champPrix(`data-z="${z}" data-t="${t}"`, T[z]?.[t])).join("")}</div>`).join("")}</div>
+    <div class="note">Casablanca vaut aussi pour Mohammedia, Mediouna, Had Soualem, Dar Bouazza, Bouskoura, Berrechid. Case vide : l'appli reprend le dernier prix payé.</div>
+    <div class="flabel">Prix de vente de chaque client</div>
+    <div class="form" id="tarifsC">${tete("Client")}${S.clients_noms.map(n => { const k = cleNom(n);
+      return `<div class="f px-c" data-k="${esc(k)}"><label class="px-l">${avatar(n)}<b>${esc(nomPropre(n))}</b></label>${["B7", "B10"].map(t => champPrix(`data-t="${t}"`, (TC[k] || {})[t])).join("")}</div>`; }).join("")}</div>
+    <div class="note">Pour Casa et alentours. L'appli propose ce prix quand tu livres ce client. Case vide : elle reprend le dernier prix que tu lui as fait.</div>
+    <button class="btn btn-fill btn-w press" onclick="sauverPrix()">Enregistrer les prix</button>
+    <button class="btn btn-gray btn-w press" style="margin-top:10px" onclick="nouveauClient()">${ic("plus", 18)} Nouveau client</button>`);
+}
+async function sauverPrix(){
+  const t = {}, tc = {}, nb = s => parseFloat(String(s).replace(",", "."));
+  let faux = null;
+  document.querySelectorAll("#tarifs input").forEach(i => { const v = nb(i.value); if(v > 0){ if(v > 10) faux = i; (t[i.dataset.z] ||= {})[i.dataset.t] = v; } });
+  document.querySelectorAll("#tarifsC .px-c").forEach(r => r.querySelectorAll("input").forEach(i => { const v = nb(i.value); if(v > 0){ if(v > 10) faux = i; (tc[r.dataset.k] ||= {})[i.dataset.t] = v; } }));
+  if(faux){ faux.focus(); return toast("Un prix dépasse 10 DH la brique : vérifie la virgule", false); }
+  const casa = t.Casa || {};
+  const bas = Object.entries(tc).flatMap(([k, p]) => Object.entries(p).filter(([ty, v]) => casa[ty] && v <= casa[ty]).map(([ty, v]) => `${nomPropre(S.clients_noms.find(n => cleNom(n) === k) || k)} ${ty} : ${p2(v)} ≤ achat ${p2(casa[ty])}`));
+  if(bas.length && !(await confirmer(`Attention : prix de vente pas plus haut que le prix d'achat\n\n${bas.join("\n")}\n\nTu ne gagnes rien sur ces prix. C'est voulu ?`))) return;
+  try{ await api("/api/tarifs", {tarifs: t}); await api("/api/clients", {tarifs_clients: tc}); await load(); closeSheet(); toast("Prix enregistrés"); }
+  catch(e){ toast(e.message, false); }
+}
+function nouveauClient(){
+  sheet("Nouveau client", `<div class="form" id="nc">
+      <div class="f"><label>Nom</label><input name="nom" placeholder="Comme dans ton Excel"></div>
+      <div class="f"><label>Téléphone</label><input name="tel" inputmode="tel" placeholder="+212…"></div>
+      <div class="f"><label>Prix B7</label><input name="B7" inputmode="decimal" placeholder="—"></div>
+      <div class="f"><label>Prix B10</label><input name="B10" inputmode="decimal" placeholder="—"></div>
+      <div class="f blk"><label>Sa couleur dans ton Excel</label><input type="hidden" name="couleur" value="${COULEURS_CLIENT[0]}">
+        <div class="nc-c">${COULEURS_CLIENT.map((c, k) => `<button type="button" class="${k ? "" : "on"}" style="--c:${c}" aria-label="Couleur ${k + 1}"
+          onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this));$('#nc [name=couleur]').value='${c}';vibre()"></button>`).join("")}</div></div>
+    </div>
+    <button class="btn btn-fill btn-w press" onclick="creerClient()">Ajouter le client</button>
+    <div class="note">Il apparaît tout de suite dans tes choix de clients. À sa première livraison, ton PC crée sa ligne dans l'Excel avec cette couleur.</div>`);
+}
+async function creerClient(){
+  const f = Object.fromEntries([...document.querySelectorAll("#nc [name]")].map(e => [e.name, e.value.trim()]));
+  if(!f.nom) return toast("Donne un nom au client", false);
+  if(S.clients_noms.some(n => cleNom(n) === cleNom(f.nom))) return toast("Ce client existe déjà", false);
+  for(const t of ["B7", "B10"]){ const v = parseFloat(f[t].replace(",", ".")); if(f[t] && !(v > 0 && v <= 10)) return toast(`Prix ${t} anormal`, false); }
+  try{ await api("/api/clients", {nouveau: f}); await load(); toast(`${f.nom} ajouté`); ouvrirPrix(); }
+  catch(e){ toast(e.message, false); }
 }
 async function sauverTarifs(){
   const t = {}; document.querySelectorAll("#tarifs input").forEach(i => { const v = parseFloat(i.value.replace(",", ".")); if(v>0){ (t[i.dataset.z] ||= {})[i.dataset.t] = v; } });
