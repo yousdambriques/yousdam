@@ -1201,10 +1201,10 @@ html.natif .sheet{-webkit-backdrop-filter:none!important;backdrop-filter:none!im
 @media (prefers-reduced-motion:reduce){:root[data-design=r26] :is(.hero,.prh)::after{animation:none}}
 </style>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-<script src="config.js?v=6.7"></script>
-<script src="moteur.js?v=6.7"></script>
-<script src="app.js?v=6.7"></script>
-<script src="local.js?v=6.7"></script>
+<script src="config.js?v=6.8"></script>
+<script src="moteur.js?v=6.8"></script>
+<script src="app.js?v=6.8"></script>
+<script src="local.js?v=6.8"></script>
 </head>
 <body>
 <script>(function(){var q=new URLSearchParams(location.search),c=q.get('mode')||localStorage.getItem('apparence')||'clair',d=document.documentElement;d.dataset.palette=q.get('palette')||localStorage.getItem('palette')||'bordeaux';d.dataset.mode=(c==='sombre'||(c==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))?'sombre':'clair';d.dataset.design=q.get('design')||localStorage.getItem('design')||'classique';})();</script>
@@ -1221,7 +1221,7 @@ html.natif .sheet{-webkit-backdrop-filter:none!important;backdrop-filter:none!im
 
 <script>
 /* ============ version et mises à jour ============ */
-const VERSION = "6.7";
+const VERSION = "6.8";
 let NOUVELLE = null;
 async function verifierMaj(){
   try{
@@ -2021,7 +2021,7 @@ function vCommandes(){
           <b>${num(c.palettes)}</b><small>pal. ${esc(c.type)}</small></button>
         <div class="cap-t"><div class="who">${esc(c.chantier || c.ville || nomPropre(c.client))}</div>
           <div class="what">${avatar(c.client)}<span>${esc(nomPropre(c.client))}${c.client_final ? " · " + esc(c.client_final) : ""}</span></div>
-          <div class="cap-tags"><span class="tag-r">${esc(c.ville || "Casa")}</span><span class="tag-r ${ageCls(c.date)}">${depuis(c.date)}</span>${c.grue ? `<span class="tag-r">grue</span>` : ""}</div></div>
+          <div class="cap-tags"><span class="tag-r">${esc(c.ville || "Casa")}</span><span class="tag-r ${ageCls(c.date)}">${depuis(c.date)}</span>${c.grue ? `<span class="tag-r">grue</span>` : ""}${c.paiement_mode === "especes" ? `<span class="tag-r">espèces</span>` : ""}</div></div>
       </div>
       ${c.dans_excel ? `<div class="alert" style="background:var(--green-soft);color:var(--label);margin:12px 0 0;border-radius:18px">Déjà livrée dans ton Excel le <b>${dcourt(c.dans_excel.date)}</b> (ligne ${c.dans_excel.row}${c.dans_excel.client_final?", "+esc(c.dans_excel.client_final):""}).
         <button class="btn btn-gray btn-sm press" style="margin-top:10px;width:100%" onclick="classer('${c.id}',${c.dans_excel.row})">C'est la même ligne : classer</button></div>` : ""}
@@ -2432,6 +2432,7 @@ function pasDate(b, k){
   inp.dispatchEvent(new Event("change"));
 }
 const champType = sel => `<div class="f"><label>Format</label>${pilules("type", [{v: "B7", l: "B7"}, {v: "B10", l: "B10"}], sel || "B7")}</div>`;
+const champPaiement = mode => `<div class="f"><label>Paiement</label>${pilules("paiement", [{v: "echeance", l: "Échéance"}, {v: "especes", l: "Espèces payé"}], mode === "especes" ? "especes" : "echeance")}</div>`;
 const champGrue = on => `<div class="f"><label>Grue</label><label class="switch"><input type="checkbox" name="decharge"${on ? " checked" : ""}><span></span></label></div>`;
 /* palettes : boutons à toucher quand le camion est à confirmer (plateau/remorque : 44·48·52, avec grue : 44·48) */
 function champPal(c){
@@ -2456,6 +2457,7 @@ function cmdForm(c, i){
       ${champPal(c)}
       ${champType(c.type)}
       ${champGrue(c.grue)}
+      ${champPaiement(c.paiement_mode)}
       <div class="f"><label>Chantier</label><input name="chantier" value="${esc(c.chantier||"")}" placeholder="Quartier"></div>
       <div class="f"><label>Client final</label><input name="client_final" value="${esc(c.client_final||"")}" placeholder="Entreprise"></div>
       <div class="f"><label>Contact</label><input name="contact" value="${esc(c.contact||"")}" placeholder="Téléphone" inputmode="tel"></div>
@@ -2583,6 +2585,7 @@ async function ouvrirLivrer(id){
         ${champPal({palettes: c.palettes})}
         ${champType(c.type)}
         ${champGrue(c.grue || /\bgrue\b/i.test(c.message || ""))}
+        ${champPaiement(c.paiement_mode)}
         <div class="f"><label>Chantier</label><input name="chantier" value="${esc(c.chantier)}"></div>
         <div class="f"><label>Client final</label><input name="client_final" value="${esc(c.client_final)}"></div>
         <input type="checkbox" name="livree" checked hidden>
@@ -2653,7 +2656,8 @@ function apercuExcel(nouvelles){
 }
 const versLigne = (client, v) => { const typ = v.type || "B7", pal = parseInt(v.palettes, 10);
   return {client, date: v.date || today(), palettes: pal, type: typ, qte: v.qte || pal * (PAR[typ] || 256), pu: parseFloat(String(v.pu).replace(",", ".")),
-    pv: parseFloat(String(v.pv).replace(",", ".")), ville: v.ville || "Casa", chantier: v.chantier || "", client_final: v.client_final || "", decharge: !!v.decharge}; };
+    pv: parseFloat(String(v.pv).replace(",", ".")), ville: v.ville || "Casa", chantier: v.chantier || "", client_final: v.client_final || "", decharge: !!v.decharge,
+    paiement: v.paiement === "especes" ? "Payé" : "En cours"}; };
 
 async function classer(id, row){
   const c = S.a_excel.find(x => x.id === id) || S.attente.find(x => x.id === id), L = c ? (c.livraison || c) : {};

@@ -151,7 +151,7 @@ function ventesCompletes() {
   const enVente = (c, extra) => { const L = c.livraison, md = L.decharge ? ((villes.find(x => cle(x.ville) === cle(L.ville)) || {}).decharge || 0) : 0;
     return {date: L.date, client: c.client.trim(), brut: brut[cle(c.client)] || c.client, ck: cle(c.client), palettes: L.palettes, type: L.type, qte: L.qte,
       pu: L.pu, tu: L.qte * L.pu + md, pv: L.pv, ca: L.qte * L.pv + md, ville: L.ville, chantier: L.chantier, client_final: L.client_final,
-      decharge: L.decharge ? "Oui" : "Non", mdech: md, benef: L.qte * (L.pv - L.pu), paiement: "En cours", ...extra}; };
+      decharge: L.decharge ? "Oui" : "Non", mdech: md, benef: L.qte * (L.pv - L.pu), paiement: L.paiement || "En cours", ...extra}; };
   const donnees = localStorage.getItem("sync_date") || "";
   const ecrites = cmds.filter(c => c.statut === "livree" && c.livraison && c.excel_ecrit_le && (!donnees || c.excel_ecrit_le > donnees)
       && ligneExcelDe(c) > derniere && !lignes.has(ligneExcelDe(c)) && !vx.some(v => memeLivraison(v, c)))
@@ -206,7 +206,8 @@ function livraisonDe(b) {
   const pu = parseFloat(String(b.pu).replace(",", ".")), pv = parseFloat(String(b.pv).replace(",", "."));
   if (!(pu > 0 && pv > 0)) throw new Error("Prix usine et prix de vente obligatoires.");
   return {date: (b.date || aujourdhui()).slice(0, 10), palettes: pal, type: typ, qte: pal * (PAR_PALETTE[typ] || 256), pu, pv, ville: b.ville || "Casa",
-    chantier: (b.chantier || "").trim(), client_final: (b.client_final || "").trim(), decharge: !!b.decharge};
+    chantier: (b.chantier || "").trim(), client_final: (b.client_final || "").trim(), decharge: !!b.decharge,
+    paiement: b.paiement === "especes" ? "Payé" : "En cours"};       // échéance = « En cours », espèces = « Payé » (tes mots dans PRINCIPAL)
 }
 async function routeur(path, body) {
   const u = new URL(path, location.href), q = Object.fromEntries(u.searchParams), b = body || {};
@@ -256,7 +257,7 @@ async function routeur(path, body) {
           const typ = c.type || "B7", pal = parseInt(c.palettes, 10);
           const n = {id: idNouveau(), client: b.client.trim(), statut: "attente", cree: new Date().toISOString().slice(0, 16), date: (c.date || aujourdhui()).slice(0, 10),
             palettes: pal, type: typ, qte: pal * (PAR_PALETTE[typ] || 256), chantier: (c.chantier || "").trim(), ville: c.ville || "Casa",
-            client_final: (c.client_final || "").trim(), contact: (c.contact || "").trim(), message: c.brut || "", grue: !!c.decharge};
+            client_final: (c.client_final || "").trim(), contact: (c.contact || "").trim(), message: c.brut || "", grue: !!c.decharge, paiement_mode: c.paiement === "especes" ? "especes" : "echeance"};
           const nc = (d.clients_app || []).find(x => cle(x.nom) === cle(b.client));      // client créé dans l'appli, pas encore dans l'Excel
           if (nc && !CACHE.classeur.ventes.some(v => v.ck === cle(b.client))) n.nouveau_client = {couleur: nc.couleur || ""};
           if (c.livree) { n.statut = "livree"; n.livraison = livraisonDe(c); if (b.excel) { n.excel_demande = true; n.excel_demande_le = new Date().toISOString(); enFile.push("file"); } }
