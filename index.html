@@ -1201,10 +1201,10 @@ html.natif .sheet{-webkit-backdrop-filter:none!important;backdrop-filter:none!im
 @media (prefers-reduced-motion:reduce){:root[data-design=r26] :is(.hero,.prh)::after{animation:none}}
 </style>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-<script src="config.js?v=6.5"></script>
-<script src="moteur.js?v=6.5"></script>
-<script src="app.js?v=6.5"></script>
-<script src="local.js?v=6.5"></script>
+<script src="config.js?v=6.6"></script>
+<script src="moteur.js?v=6.6"></script>
+<script src="app.js?v=6.6"></script>
+<script src="local.js?v=6.6"></script>
 </head>
 <body>
 <script>(function(){var q=new URLSearchParams(location.search),c=q.get('mode')||localStorage.getItem('apparence')||'clair',d=document.documentElement;d.dataset.palette=q.get('palette')||localStorage.getItem('palette')||'bordeaux';d.dataset.mode=(c==='sombre'||(c==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))?'sombre':'clair';d.dataset.design=q.get('design')||localStorage.getItem('design')||'classique';})();</script>
@@ -1221,7 +1221,7 @@ html.natif .sheet{-webkit-backdrop-filter:none!important;backdrop-filter:none!im
 
 <script>
 /* ============ version et mises à jour ============ */
-const VERSION = "6.5";
+const VERSION = "6.6";
 let NOUVELLE = null;
 async function verifierMaj(){
   try{
@@ -2182,7 +2182,7 @@ function apercuModif(v, o, apres){
         <th>Prix Usine Unitaire</th><th>Total Usine</th><th>Prix unitaire vente</th><th>Prix total</th><th>Destination</th><th>Chantier</th><th>Client final</th>
         <th>Décharge</th><th>Montant décharge</th><th>Bénéfice</th><th>PAIEMENT</th></tr></thead><tbody>
         <tr class="old"><td class="xrn">${v.row}</td>${cellulesExcel(avant)}</tr>
-        <tr class="nv"><td class="xrn">${v.row}</td>${cellulesExcel(o)}</tr></tbody></table></div>
+        <tr class="nv" style="--i:0"><td class="xrn">${v.row}</td>${cellulesExcel(o)}</tr></tbody></table></div>
       <div class="note" style="text-align:left;margin:10px 2px 0">Ligne grisée : maintenant. Ligne en couleur : après. Tes formules recalculent briques, totaux, grue et bénéfice.</div>
       <div class="bt"><button class="btn btn-gray press" data-r="0">Annuler</button><button class="btn btn-fill press" data-r="1">${ic("check", 18)} Confirmer</button></div></div>`;
     document.body.appendChild(bg); requestAnimationFrame(() => bg.classList.add("on"));
